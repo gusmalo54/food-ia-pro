@@ -1,0 +1,75 @@
+const input = document.getElementById("imageInput");
+const preview = document.getElementById("preview");
+
+input.addEventListener("change", () => {
+
+const file = input.files[0];
+const reader = new FileReader();
+
+reader.onload = e => {
+
+preview.src = e.target.result;
+preview.style.display = "block";
+
+};
+
+reader.readAsDataURL(file);
+
+});
+
+async function analyzeImage(){
+
+const file = input.files[0];
+
+if(!file){
+alert("Escolha uma imagem primeiro");
+return;
+}
+
+const reader = new FileReader();
+
+reader.onload = async function(){
+
+const base64 = reader.result.split(",")[1];
+
+const apiKey = " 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";
+
+document.getElementById("result").innerText = "Analisando...";
+
+const response = await fetch("https://api.openai.com/v1/chat/completions",{
+
+method:"POST",
+
+headers:{
+"Content-Type":"application/json",
+"Authorization":"Bearer " + apiKey
+},
+
+body:JSON.stringify({
+
+model:"gpt-4.1-mini",
+
+messages:[
+{
+role:"user",
+content:[
+{type:"text",text:"Identifique o prato e estime calorias e ingredientes"},
+{type:"image_url",image_url:{url:"data:image/jpeg;base64,"+base64}}
+]
+}
+]
+
+})
+
+});
+
+const data = await response.json();
+
+document.getElementById("result").innerText =
+data.choices?.[0]?.message?.content || "Erro";
+
+};
+
+reader.readAsDataURL(file);
+
+}
